@@ -1,62 +1,49 @@
-// Box.asm (K=44)
-// Box starts at row 44 (address 17792)
-// Width: 16 pixels (1 word)
-// Height: 20 rows
-
-(MAIN)
-@KBD
+// Box.asm -- filled box, height = 70 rows, width = 4 words (64 px)
+// start word column 10, pixel row 100 -> 16384 + 100*32 + 10 = 19594
+@19594      // START
+D=A
+@addr
+M=D
+@70         // H (rows)
+D=A
+@rows
+M=D
+(LOOP)
+@rows
 D=M
-@SET_BLACK
-D;JNE      // If any key is pressed, jump to SET_BLACK
-
-// If no key, fill = 0 (white)
-@0
+@END
+D;JEQ
+@4          // W (words per row)
 D=A
-@fill
+@cols
 M=D
-@DRAW
-0;JMP
-
-(SET_BLACK)
-// If key pressed, fill = -1 (black)
-@1
-D=-A
-@fill
-M=D
-
-(DRAW)
-// Set starting address (Row 44 = 16384 + 32*44 = 17792)
-@17792
-D=A
-@ptr
-M=D
-
-// Set row counter to 20
-@20
-D=A
-@row_count
-M=D
-
-(DRAW_ROW)
-// Draw one word (16 pixels wide)
-@fill
+@addr
 D=M
-@ptr
+@p
+M=D
+(ROW)
+@cols
+D=M
+@NEXTROW
+D;JEQ
+@p
 A=M
-M=D        // Write to screen memory
-
-// Move pointer to the next row (+32)
+M=-1
+@p
+M=M+1
+@cols
+M=M-1
+@ROW
+0;JMP
+(NEXTROW)
 @32
 D=A
-@ptr
-M=M+D
-
-// Decrement row counter
-@row_count
+@addr
+M=D+M
+@rows
 M=M-1
-D=M
-@DRAW_ROW
-D;JGT      // If row_count > 0, draw next row
-
-@MAIN
+@LOOP
+0;JMP
+(END)
+@END
 0;JMP
